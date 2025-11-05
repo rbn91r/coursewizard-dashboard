@@ -22,6 +22,7 @@ export default function CourseForm({ onSubmit, isLoading = false }: CourseFormPr
     e.preventDefault()
     if (!topic || !audience || !level) return
 
+    console.log("🚀 Sending request to /api/generate-course...")
     setLoading(true)
     setResult("")
 
@@ -32,10 +33,13 @@ export default function CourseForm({ onSubmit, isLoading = false }: CourseFormPr
         body: JSON.stringify({ topic, audience, level }),
       })
 
+      console.log("✅ Response status:", response.status)
       const data = await response.json()
+      console.log("📦 API response:", data)
+
       setResult(data.course || "Erreur lors de la génération du cours.")
     } catch (error) {
-      console.error(error)
+      console.error("❌ Request failed:", error)
       setResult("Erreur lors de la requête à l'API.")
     } finally {
       setLoading(false)
@@ -55,9 +59,6 @@ export default function CourseForm({ onSubmit, isLoading = false }: CourseFormPr
             onChange={(e) => setTopic(e.target.value)}
             className="h-11 border-border"
           />
-          <p className="text-xs text-muted-foreground mt-1">
-            What subject would you like to create a course on?
-          </p>
         </div>
 
         <div>
@@ -68,9 +69,6 @@ export default function CourseForm({ onSubmit, isLoading = false }: CourseFormPr
             onChange={(e) => setAudience(e.target.value)}
             className="h-11 border-border"
           />
-          <p className="text-xs text-muted-foreground mt-1">
-            Who is this course designed for?
-          </p>
         </div>
 
         <div>
@@ -85,9 +83,6 @@ export default function CourseForm({ onSubmit, isLoading = false }: CourseFormPr
               <SelectItem value="Advanced">Advanced</SelectItem>
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground mt-1">
-            What difficulty level should the course be?
-          </p>
         </div>
 
         <Button
