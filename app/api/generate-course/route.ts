@@ -4,14 +4,15 @@ export async function POST(req: Request) {
   try {
     const { topic, audience, level } = await req.json()
 
-    // Vérifie que tout est présent
     if (!topic || !audience || !level) {
-      return NextResponse.json({ error: "Missing fields" }, { status: 400 })
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    // Appel API OpenAI
-    const prompt = `Crée un plan de cours complet sur "${topic}" destiné à ${audience}, niveau ${level}. 
-    Donne une description, les objectifs, et un plan détaillé des modules.`
+    const prompt = `
+      Create a detailed course outline about "${topic}" for "${audience}".
+      The course should be at a ${level} level. 
+      Include a short description and 5 key modules.
+    `
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -26,11 +27,14 @@ export async function POST(req: Request) {
     })
 
     const data = await response.json()
-    const course = data.choices?.[0]?.message?.content || "Erreur lors de la génération du cours."
 
+    // ✅ Ajout pour debug
+    console.log("✅ OpenAI response:", data)
+
+    const course = data?.choices?.[0]?.message?.content || "No content generated."
     return NextResponse.json({ course })
   } catch (error) {
-    console.error("Erreur API:", error)
-    return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 })
+    console.error("❌ API error:", error)
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 })
   }
 }
