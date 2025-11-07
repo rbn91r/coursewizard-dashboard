@@ -9,9 +9,13 @@ export async function POST(req: Request) {
     }
 
     const prompt = `
-      Create a detailed course outline about "${topic}" for "${audience}".
-      The course should be at a ${level} level. 
-      Include a short description and 5 key modules.
+    Create a detailed online course outline about "${topic}" for "${audience}".
+    The course should be suitable for a ${level} level.
+    Include:
+    - A short course description
+    - 5 main modules with titles and short summaries
+    - Key learning outcomes.
+    Respond in clear, formatted text.
     `
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -22,16 +26,25 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({
         model: "gpt-4o-mini",
-        messages: [{ role: "user", content: prompt }],
+        messages: [
+          { role: "system", content: "You are an expert course creator." },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.7,
       }),
     })
 
     const data = await response.json()
 
-    // ✅ Ajout pour debug
-    console.log("✅ OpenAI response:", data)
+    // Pour debug : afficher la réponse brute
+    console.log("✅ OpenAI response:", JSON.stringify(data, null, 2))
 
-    const course = data?.choices?.[0]?.message?.content || "No content generated."
+    // Correction ici 👇 (le contenu peut être dans message.content ou dans text)
+    const course =
+      data?.choices?.[0]?.message?.content ||
+      data?.choices?.[0]?.text ||
+      "Erreur : la génération est vide."
+
     return NextResponse.json({ course })
   } catch (error) {
     console.error("❌ API error:", error)
